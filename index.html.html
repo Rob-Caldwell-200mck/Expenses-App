@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Claim App V2.1</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f8;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+}
+
+.card{
+    background:#fff;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:10px;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+}
+
+h1,h2,h3{
+    margin-top:0;
+    color:#005a9c;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;
+}
+
+input,select,textarea,button{
+    width:100%;
+    padding:10px;
+    box-sizing:border-box;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#0066cc;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#004fa3;
+}
+
+.totals{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.totalbox{
+    background:#eef5ff;
+    padding:10px;
+    text-align:center;
+    border-radius:8px;
+}
+
+.entry{
+    border-left:5px solid #0066cc;
+    background:#fafafa;
+    padding:10px;
+    margin-bottom:8px;
+}
+
+.receipt-thumb{
+    max-width:120px;
+    margin-top:8px;
+    border-radius:6px;
+}
+
+.report{
+    display:none;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:left;
+}
+
+th{
+    background:#f2f2f2;
+}
+
+@media print{
+    .no-print{
+        display:none !important;
+    }
+
+    body{
+        background:white;
+    }
+
+    .card{
+        box-shadow:none;
+        border:none;
+    }
+
+    #reportSection{
+        display:block !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Expense Claim App V2.1</h1>
+
+<div class="card no-print">
+
+<h3>Claim Details</h3>
+
+<div class="grid">
+<input id="claimant" placeholder="Claimant Name">
+<input id="organisation" placeholder="Organisation Being Billed">
+<input id="claimPeriod" placeholder="Claim Period (e.g. December 2026)">
+</div>
+
+</div>
+
+<div class="card no-print">
+
+<h3>Standard Expense</h3>
+
+<div class="grid">
+<input type="date" id="expenseDate">
+<select id="expenseCategory">
+<option>Accommodation</option>
+<option>Meals</option>
+<option>Fuel</option>
+<option>Flights</option>
+<option>Taxi/Uber</option>
+<option>Parking</option>
+<option>Tools</option>
+<option>Other</option>
+</select>
+<input type="number" id="expenseAmount" placeholder="Amount">
+</div>
+
+<textarea id="expenseDescription"
+placeholder="Description"></textarea>
+
+<input type="file" id="expenseReceipt" accept="image/*">
+
+<button onclick="addExpense()">Add Expense</button>
+
+</div>
+
+<div class="card no-print">
+
+<h3>Mileage Claim</h3>
+
+<div class="grid">
+<input type="date" id="mileageDate">
+<input id="fromLocation" placeholder="From">
+<input id="toLocation" placeholder="To">
+<input type="number" id="kilometres" placeholder="Kilometres">
+<input type="number" step="0.01" value="0.95" id="rate">
+</div>
+
+<button onclick="addMileage()">Add Mileage</button>
+
+</div>
+
+<div class="card">
+
+<div class="totals">
+<div class="totalbox">
+<h3>Expense Total</h3>
+<div id="expenseTotal">$0.00</div>
+</div>
+
+<div class="totalbox">
+<h3>Mileage Total</h3>
+<div id="mileageTotal">$0.00</div>
+</div>
+
+<div class="totalbox">
+<h3>Grand Total</h3>
+<div id="grandTotal">$0.00</div>
+</div>
+</div>
+
+</div>
+
+<div class="card no-print">
+<h3>Entries</h3>
+<div id="entriesList"></div>
+</div>
+
+<div class="card no-print">
+
+<div class="grid">
+<button onclick="generateReport()">Generate Claim Report</button>
+<button onclick="window.print()">Print / Save PDF</button>
+<button onclick="startNewClaim()">Start New Claim</button>
+</div>
+
+</div>
+
+<div class="card report" id="reportSection">
+
+<h2>Expense Claim Report</h2>
+
+<p><strong>Claim Number:</strong>
+<span id="reportClaimNumber"></span></p>
+
+<p><strong>Claimant:</strong>
+<span id="reportClaimant"></span></p>
+
+<p><strong>Organisation:</strong>
+<span id="reportOrganisation"></span></p>
+
+<p><strong>Claim Period:</strong>
+<span id="reportPeriod"></span></p>
+
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Type</th>
+<th>Description</th>
+<th>Km</th>
+<th>Rate</th>
+<th>Amount</th>
+</tr>
+</thead>
+
+<tbody id="reportTableBody"></tbody>
+
+<tfoot>
+<tr>
+<td colspan="5"><strong>Total</strong></td>
+<td id="reportTotal"></td>
+</tr>
+</tfoot>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let entries =
+JSON.parse(localStorage.getItem("expenseClaimV21") || "[]");
+
+document.getElementById("expenseDate").value =
+new Date().toISOString().split("T")[0];
+
+document.getElementById("mileageDate").value =
+new Date().toISOString().split("T")[0];
+
+function saveData(){
+    localStorage.setItem(
+      "expenseClaimV21",
+      JSON.stringify(entries)
+    );
+}
+
+function addExpense(){
+
+    let file =
+      document.getElementById("expenseReceipt").files[0];
+
+    let reader = new FileReader();
+
+    reader.onload = function(){
+
+        entries.push({
+            type:"Expense",
+            date: expenseDate.value,
+            category: expenseCategory.value,
+            description: expenseDescription.value,
+            amount: Number(expenseAmount.value),
+            receipt: reader.result || ""
+        });
+
+        saveData();
+        render();
+    };
+
+    if(file){
+        reader.readAsDataURL(file);
+    } else {
+        reader.onload();
+    }
+}
+
+function addMileage(){
+
+    let km =
+      Number(document.getElementById("kilometres").value);
+
+    let rate =
+      Number(document.getElementById("rate").value);
+
+    let amount = km * rate;
+
+    entries.push({
+        type:"Mileage",
+        date:mileageDate.value,
+        from:fromLocation.value,
+        to:toLocation.value,
+        km:km,
+        rate:rate,
+        amount:amount,
+        description:
+          `${fromLocation.value} → ${toLocation.value}`
+    });
+
+    saveData();
+    render();
+}
+
+function deleteEntry(index){
+
+    if(confirm("Delete this item?")){
+        entries.splice(index,1);
+        saveData();
+        render();
+    }
+}
+
+function render(){
+
+    let html="";
+
+    let expenseTotal=0;
+    let mileageTotal=0;
+
+    entries.forEach((e,index)=>{
+
+        if(e.type==="Expense"){
+            expenseTotal+=e.amount;
+        }else{
+            mileageTotal+=e.amount;
+        }
+
+        html += `
+        <div class="entry">
+
+        <strong>${e.type}</strong><br>
+
+        ${e.date}<br>
+
+        ${e.description}<br>
+
+        Amount: $${e.amount.toFixed(2)}<br>
+
+        ${e.km ?
+        `Kilometres: ${e.km}<br>
+         Rate: $${e.rate}/km<br>` : ""}
+
+        ${e.receipt ?
+        `<img class="receipt-thumb"
+         src="${e.receipt}">` : ""}
+
+        <br>
+
+        <button onclick="deleteEntry(${index})">
+        Delete
+        </button>
+
+        </div>`;
+    });
+
+    entriesList.innerHTML = html;
+
+    expenseTotal =
+      Number(expenseTotal.toFixed(2));
+
+    mileageTotal =
+      Number(mileageTotal.toFixed(2));
+
+    grand =
+      expenseTotal + mileageTotal;
+
+    document.getElementById("expenseTotal")
+      .innerText = "$" + expenseTotal.toFixed(2);
+
+    document.getElementById("mileageTotal")
+      .innerText = "$" + mileageTotal.toFixed(2);
+
+    document.getElementById("grandTotal")
+      .innerText = "$" + grand.toFixed(2);
+}
+
+function generateReport(){
+
+    let claimNumber =
+      "EXP-" +
+      new Date().toISOString()
+      .slice(0,10)
+      .replaceAll("-","");
+
+    reportClaimNumber.textContent =
+      claimNumber;
+
+    reportClaimant.textContent =
+      claimant.value;
+
+    reportOrganisation.textContent =
+      organisation.value;
+
+    reportPeriod.textContent =
+      claimPeriod.value;
+
+    let rows = "";
+
+    let total = 0;
+
+    entries.forEach(e=>{
+
+        total += e.amount;
+
+        rows += `
+        <tr>
+        <td>${e.date}</td>
+        <td>${e.type}</td>
+        <td>${e.description}</td>
+        <td>${e.km || ""}</td>
+        <td>${e.rate ? "$"+e.rate : ""}</td>
+        <td>$${e.amount.toFixed(2)}</td>
+        </tr>`;
+    });
+
+    reportTableBody.innerHTML = rows;
+
+    reportTotal.textContent =
+      "$" + total.toFixed(2);
+
+    reportSection.style.display =
+      "block";
+}
+
+function startNewClaim(){
+
+    if(confirm("Start a new claim?")){
+        entries = [];
+        saveData();
+        render();
+        reportSection.style.display = "none";
+    }
+}
+
+render();
+
+</script>
+
+</body>
+</html>
