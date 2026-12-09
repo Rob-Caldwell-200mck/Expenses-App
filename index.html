@@ -214,7 +214,7 @@ placeholder="Description"></textarea>
 
 <div class="grid">
 <button onclick="generateReport()">Generate Claim Report</button>
-<button onclick="window.print()">Print / Save PDF</button>
+<button onclick="shareReport()">Share Report</button>
 <button onclick="startNewClaim()">Start New Claim</button>
 </div>
 
@@ -465,7 +465,58 @@ function startNewClaim(){
         reportSection.style.display = "none";
     }
 }
+async function shareReport() {
 
+    generateReport();
+
+    const report =
+        document.getElementById('reportSection');
+
+    const html =
+        `<!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="utf-8">
+        <title>Expense Claim</title>
+        </head>
+        <body>
+        ${report.innerHTML}
+        </body>
+        </html>`;
+
+    const file = new File(
+        [html],
+        'ExpenseClaimReport.html',
+        { type: 'text/html' }
+    );
+
+    try {
+
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({ files: [file] })
+        ) {
+
+            await navigator.share({
+                title: 'Expense Claim Report',
+                files: [file]
+            });
+
+        } else {
+
+            alert(
+                'Sharing files is not supported on this device.'
+            );
+
+        }
+
+    } catch (err) {
+
+        console.log(err);
+
+    }
+}
 render();
 
 </script>
