@@ -341,11 +341,24 @@ function addMileage(){
 
     alert("Entry pushed");
 
+    try {
+
     saveData();
 
     alert("Saved");
 
-    render();
+} catch(err) {
+
+    alert(
+      "Save Error: " +
+      err.message
+    );
+
+}
+
+render();
+
+alert("Rendered");
 
     alert("Rendered");
 
