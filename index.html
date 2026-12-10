@@ -494,14 +494,55 @@ async function shareReport() {
 
     y += 15;
 
-    pdf.setFontSize(11);
+    entries.forEach(item => {
+
+        let line = "";
+
+        if (item.type === "Mileage") {
+
+            line =
+                item.date +
+                " | Mileage | " +
+                item.from +
+                " -> " +
+                item.to +
+                " | $" +
+                item.amount.toFixed(2);
+
+        } else {
+
+            line =
+                item.date +
+                " | " +
+                item.category +
+                " | " +
+                item.description +
+                " | $" +
+                item.amount.toFixed(2);
+
+        }
+
+        pdf.text(line, 20, y);
+
+        y += 8;
+
+        total += item.amount;
+
+    });
+
+    y += 10;
 
     pdf.text(
-        "Claimant: " +
-        document.getElementById('claimant').value,
+        "Total Claim: $" +
+        total.toFixed(2),
         20,
         y
     );
+
+    pdf.save("ExpenseClaim.pdf");
+
+}
+
 render();
 
 </script>
