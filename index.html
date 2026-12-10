@@ -564,30 +564,6 @@ async function shareReport() {
 y += 7;
 
 // Add receipt image if present
-if (item.receipt) {
-
-    try {
-
-        pdf.addImage(
-            item.receipt,
-            'JPEG',
-            20,
-            y,
-            50,
-            50
-        );
-
-        y += 55;
-
-    } catch(err) {
-
-        console.log(
-            "Receipt image failed",
-            err
-        );
-
-    }
-}
 
     y += 10;
 
