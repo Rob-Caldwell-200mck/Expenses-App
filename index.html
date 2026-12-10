@@ -484,10 +484,10 @@ async function shareReport() {
     generateReport();
 
     const { jsPDF } = window.jspdf;
-
     const pdf = new jsPDF();
 
     let y = 20;
+    let total = 0;
 
     pdf.setFontSize(18);
     pdf.text("Expense Claim Report", 20, y);
@@ -502,118 +502,6 @@ async function shareReport() {
         20,
         y
     );
-
-    y += 7;
-
-    pdf.text(
-        "Organisation: " +
-        document.getElementById('organisation').value,
-        20,
-        y
-    );
-
-    y += 7;
-
-    pdf.text(
-        "Period: " +
-        document.getElementById('claimPeriod').value,
-        20,
-        y
-    );
-
-    y += 15;
-
-    pdf.setFontSize(12);
-
-    let total = 0;
-
-    entries.forEach(item => {
-
-        let line = "";
-
-        if (item.type === "Mileage") {
-
-            line =
-                item.date +
-                " | Mileage | " +
-                item.from +
-                " -> " +
-                item.to +
-                " | " +
-                item.km +
-                " km @ $" +
-                item.rate +
-                " = $" +
-                item.amount.toFixed(2);
-
-        } else {
-
-            line =
-                item.date +
-                " | " +
-                item.category +
-                " | " +
-                item.description +
-                " | $" +
-                item.amount.toFixed(2);
-
-        }
-
-        pdf.text(line, 20, y);
-
-y += 7;
-total += item.amount;
-
-});
-// Add receipt image if present
-
-    y += 10;
-
-    pdf.setFontSize(14);
-
-    pdf.text(
-        "Total Claim: $" +
-        total.toFixed(2),
-        20,
-        y
-    );
-
-    const blob = pdf.output("blob");
-
-    const file = new File(
-        [blob],
-        "ExpenseClaim.pdf",
-        {
-            type: "application/pdf"
-        }
-    );
-
-    try {
-
-        if (
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare({ files:[file] })
-        ) {
-
-            await navigator.share({
-                title: "Expense Claim",
-                files: [file]
-            });
-
-        } else {
-
-            pdf.save("ExpenseClaim.pdf");
-
-        }
-
-    } catch(err) {
-
-        console.log(err);
-
-    }
-
-}
 render();
 
 </script>
