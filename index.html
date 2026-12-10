@@ -553,7 +553,43 @@ async function shareReport() {
     pdf.text("Expense Claim Report", 20, y);
 
     y += 15;
+pdf.setFontSize(12);
 
+pdf.text(
+    "Claim Number: EXP-" +
+    new Date().toISOString().slice(0,10).replaceAll("-",""),
+    20,
+    y
+);
+
+y += 8;
+
+pdf.text(
+    "Claimant: " +
+    document.getElementById("claimant").value,
+    20,
+    y
+);
+
+y += 8;
+
+pdf.text(
+    "Organisation: " +
+    document.getElementById("organisation").value,
+    20,
+    y
+);
+
+y += 8;
+
+pdf.text(
+    "Claim Period: " +
+    document.getElementById("claimPeriod").value,
+    20,
+    y
+);
+
+y += 15;
     entries.forEach(item => {
 
         let line = "";
