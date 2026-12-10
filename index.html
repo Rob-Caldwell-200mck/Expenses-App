@@ -320,6 +320,11 @@ function addMileage(){
     let rate =
       Number(document.getElementById("rate").value);
 
+    alert(
+      "KM=" + km +
+      " RATE=" + rate
+    );
+
     let amount = km * rate;
 
     entries.push({
@@ -334,10 +339,17 @@ function addMileage(){
           fromLocation.value + " → " + toLocation.value
     });
 
-    saveData();
-    render();
-}
+    alert("Entry pushed");
 
+    saveData();
+
+    alert("Saved");
+
+    render();
+
+    alert("Rendered");
+
+}
 function deleteEntry(index){
 
     if(confirm("Delete this item?")){
