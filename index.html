@@ -438,14 +438,27 @@ function generateReport(){
         total += e.amount;
 
         rows += `
-        <tr>
-        <td>${e.date}</td>
-        <td>${e.type}</td>
-        <td>${e.description}</td>
-        <td>${e.km || ""}</td>
-        <td>${e.rate ? "$"+e.rate : ""}</td>
-        <td>$${e.amount.toFixed(2)}</td>
-        </tr>`;
+<tr>
+<td>${e.date}</td>
+<td>${e.type}</td>
+<td>
+${e.description}
+
+${e.receipt ?
+`<br><img
+src="${e.receipt}"
+style="
+max-width:150px;
+max-height:150px;
+margin-top:8px;
+border:1px solid #ccc;
+">`
+: ""}
+</td>
+<td>${e.km || ""}</td>
+<td>${e.rate ? "$"+e.rate : ""}</td>
+<td>$${e.amount.toFixed(2)}</td>
+</tr>`;
     });
 
     reportTableBody.innerHTML = rows;
