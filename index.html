@@ -312,6 +312,8 @@ function addExpense(){
 
 function addMileage(){
 
+    alert("Add Mileage button clicked");
+
     let km =
       Number(document.getElementById("kilometres").value);
 
@@ -329,7 +331,7 @@ function addMileage(){
         rate:rate,
         amount:amount,
         description:
-          `${fromLocation.value} → ${toLocation.value}`
+          fromLocation.value + " → " + toLocation.value
     });
 
     saveData();
