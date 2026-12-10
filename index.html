@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -214,7 +215,7 @@ placeholder="Description"></textarea>
 
 <div class="grid">
 <button onclick="generateReport()">Generate Claim Report</button>
-<button onclick="shareReport()">Share Report</button>
+<button onclick="shareReport()">Generate PDF & Share</button>
 <button onclick="startNewClaim()">Start New Claim</button>
 </div>
 
@@ -469,25 +470,114 @@ async function shareReport() {
 
     generateReport();
 
-    const report =
-        document.getElementById('reportSection');
+    const { jsPDF } = window.jspdf;
 
-    const html =
-        `<!DOCTYPE html>
-        <html>
-        <head>
-        <meta charset="utf-8">
-        <title>Expense Claim</title>
-        </head>
-        <body>
-        ${report.innerHTML}
-        </body>
-        </html>`;
+    const pdf = new jsPDF();
+
+    let y = 20;
+
+    pdf.setFontSize(18);
+    pdf.text("Expense Claim Report", 20, y);
+
+    y += 15;
+
+    pdf.setFontSize(11);
+
+    pdf.text(
+        "Claimant: " +
+        document.getElementById('claimant').value,
+        20,
+        y
+    );
+
+    y += 7;
+
+    pdf.text(
+        "Organisation: " +
+        document.getElementById('organisation').value,
+        20,
+        y
+    );
+
+    y += 7;
+
+    pdf.text(
+        "Period: " +
+        document.getElementById('claimPeriod').value,
+        20,
+        y
+    );
+
+    y += 15;
+
+    pdf.setFontSize(12);
+
+    let total = 0;
+
+    entries.forEach(item => {
+
+        let line = "";
+
+        if (item.type === "Mileage") {
+
+            line =
+                item.date +
+                " | Mileage | " +
+                item.from +
+                " -> " +
+                item.to +
+                " | " +
+                item.km +
+                " km @ $" +
+                item.rate +
+                " = $" +
+                item.amount.toFixed(2);
+
+        } else {
+
+            line =
+                item.date +
+                " | " +
+                item.category +
+                " | " +
+                item.description +
+                " | $" +
+                item.amount.toFixed(2);
+
+        }
+
+        pdf.text(line, 20, y);
+
+        y += 7;
+
+        total += item.amount;
+
+        if (y > 270) {
+            pdf.addPage();
+            y = 20;
+        }
+
+    });
+
+    y += 10;
+
+    pdf.setFontSize(14);
+
+    pdf.text(
+        "Total Claim: $" +
+        total.toFixed(2),
+        20,
+        y
+    );
+
+    const blob = pdf.output("blob");
 
     const file = new File(
-        [html],
-        'ExpenseClaimReport.html',
-        { type: 'text/html' }
+        [blob],
+        "ExpenseClaim.pdf",
+        {
+            type: "application/pdf"
+        }
     );
 
     try {
@@ -495,27 +585,26 @@ async function shareReport() {
         if (
             navigator.share &&
             navigator.canShare &&
-            navigator.canShare({ files: [file] })
+            navigator.canShare({ files:[file] })
         ) {
 
             await navigator.share({
-                title: 'Expense Claim Report',
+                title: "Expense Claim",
                 files: [file]
             });
 
         } else {
 
-            alert(
-                'Sharing files is not supported on this device.'
-            );
+            pdf.save("ExpenseClaim.pdf");
 
         }
 
-    } catch (err) {
+    } catch(err) {
 
         console.log(err);
 
     }
+
 }
 render();
 
