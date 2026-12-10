@@ -524,10 +524,32 @@ async function shareReport() {
 
         pdf.text(line, 20, y);
 
-        y += 8;
+y += 8;
 
-        total += item.amount;
+if (item.receipt) {
 
+    try {
+
+        pdf.addImage(
+            item.receipt,
+            "JPEG",
+            20,
+            y,
+            40,
+            40
+        );
+
+        y += 45;
+
+    } catch(error) {
+
+        console.log(error);
+
+    }
+
+}
+
+total += item.amount;
     });
 
     y += 10;
