@@ -312,18 +312,11 @@ function addExpense(){
 
 function addMileage(){
 
-    alert("Add Mileage button clicked");
-
     let km =
       Number(document.getElementById("kilometres").value);
 
     let rate =
       Number(document.getElementById("rate").value);
-
-    alert(
-      "KM=" + km +
-      " RATE=" + rate
-    );
 
     let amount = km * rate;
 
@@ -339,20 +332,8 @@ function addMileage(){
           fromLocation.value + " → " + toLocation.value
     });
 
-    alert("Entry pushed");
-
-    try {
-
     saveData();
-
-    alert("Saved");
-
-} catch(err) {
-
-    alert(
-      "Save Error: " +
-      err.message
-    );
+    render();
 
 }
 
